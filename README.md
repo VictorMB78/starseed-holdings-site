@@ -1,2 +1,1 @@
-# starseed-holdings-site
-Public corporate website of STARSEED AND SOULCODE HOLDINGS LLC.
+Public corporate website. Designed by Sentinel, deployed by ARGUS.
