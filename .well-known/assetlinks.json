@@ -1,0 +1,24 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starseedsoulcode.soullex",
+      "sha256_cert_fingerprints": [
+        "FA:A4:DF:12:77:60:EA:B9:EE:9F:D4:2B:9E:BD:74:80:07:06:FD:F4:41:B7:70:29:DD:71:EF:9A:35:96:68:26"
+      ]
+    }
+  }
+]
+
+
+
+
+
+
+
+
+
+
+
+
