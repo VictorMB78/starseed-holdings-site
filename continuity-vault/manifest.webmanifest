@@ -1,0 +1,39 @@
+{
+  "id": "/continuity-vault/",
+  "name": "AI Continuity Vault",
+  "short_name": "Continuity",
+  "description": "Keep every AI companion's personality, memories and work in one place. Preview mode stores everything on this device only. 15-day free trial, then auto-renewing subscription unless canceled.",
+  "lang": "en-US",
+  "start_url": "/continuity-vault/",
+  "scope": "/continuity-vault/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#101a2a",
+  "background_color": "#101a2a",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
