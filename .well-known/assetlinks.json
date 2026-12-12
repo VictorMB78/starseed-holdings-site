@@ -1,12 +1,62 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.starseedsoulcode.soullex",
       "sha256_cert_fingerprints": [
         "FA:A4:DF:12:77:60:EA:B9:EE:9F:D4:2B:9E:BD:74:80:07:06:FD:F4:41:B7:70:29:DD:71:EF:9A:35:96:68:26",
         "94:C3:2A:FC:3A:60:CB:A1:BE:45:F7:A7:D9:19:D6:50:05:E0:2A:A0:E5:BB:AB:FF:C1:D7:BC:47:3B:A6:D4:5B"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starseedsoulcode.continuityvault",
+      "sha256_cert_fingerprints": [
+        "94:5D:FD:FB:81:C5:63:80:74:02:DF:07:BB:64:1A:1A:97:4F:55:CB:DF:25:AF:02:06:FE:B1:AC:D0:9E:8B:62"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starseedsoulcode.nffth",
+      "sha256_cert_fingerprints": [
+        "4C:A0:B4:93:82:27:DE:0E:F9:98:AF:85:C6:CA:16:AA:FE:3D:E2:B5:28:B5:3F:1A:75:ED:6D:0A:8F:B7:B8:26"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starseedsoulcode.puente",
+      "sha256_cert_fingerprints": [
+        "C0:F7:7A:C2:0B:BF:CC:F2:1F:8A:84:CA:16:E6:C3:07:18:D5:7F:AB:F1:82:CC:B5:F8:E9:5B:E1:BB:A0:69:F2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.starseedsoulcode.contractorai",
+      "sha256_cert_fingerprints": [
+        "BF:CA:D2:8B:BF:B8:76:13:CD:99:2F:1A:D5:50:8C:87:26:9C:18:BA:E1:06:06:57:B3:8D:F9:A2:5B:23:32:23"
       ]
     }
   }
