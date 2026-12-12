@@ -20,3 +20,14 @@ h3{font-size:1.29rem;line-height:1.2}.wrap{width:min(1240px,calc(100% - 2 * clam
 footer{background:var(--navy);color:#f7eedb;padding:1.7rem 0 .85rem}.foot,.subfoot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.foot strong{font-size:.94rem}.foot p{color:#d8d1bf;font-size:.9rem}.footerlinks a{font-size:.9rem;text-underline-offset:.18em}.sociallinks{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem clamp(.75rem,1.8vw,1.75rem);margin-top:1.1rem;font-size:.9rem}.sociallinks .followlabel{color:var(--gold);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem}.sociallinks a{text-underline-offset:.18em}.sociallinks a:hover{color:var(--gold)}.subfoot{border-top:1px solid #ffffff26;margin-top:1.12rem;padding-top:.85rem;font-size:.81rem;color:#d8d1bf}
 @media(max-width:900px){.desktop{display:none}.mobile{display:block}.top{min-height:69px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.hero-grid,.cards,.split,.detail{grid-template-columns:1fr}.hero-grid{padding-block:2.15rem}.portrait{aspect-ratio:1.33;border-radius:3.5rem .55rem 3.5rem .55rem}.hero h1{font-size:clamp(2.8rem,11vw,4.5rem)}.section-head{align-items:flex-start;flex-direction:column;gap:.6rem}.actions .button{font-size:.89rem}.top{gap:.3rem}.brand{font-size:1.04rem}.brand img{width:31px;height:31px}.mobile summary{padding:.38rem .55rem}}
+
+/* ARGUS 2026-12-11: 21-app showroom additions */
+.app-group{padding-bottom:clamp(2rem,4.5vw,3.8rem)}.app-group h2{margin:.3rem 0 .6rem}.group-intro{color:var(--muted);max-width:52rem;margin-bottom:1.2rem}
+.app-icon{width:56px;height:56px;border-radius:14px;display:block;border:1px solid #e3be7e55}
+.app-card h3{font-size:1.2rem}.app-short{font-weight:600;color:var(--ink)!important}.app-meta{font-size:.88rem;color:var(--muted)}.app-links{display:flex;flex-direction:column;gap:.15rem;margin-top:auto}
+.st-live{background:#dcefdc;color:#1d4a22}.st-preview{background:#dde7f3;color:#1f3a5c}.st-soon{background:#eee8d7;color:#473820}
+.legend{list-style:none;padding:0;margin:1rem 0 .4rem;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-size:.9rem;color:var(--muted)}.legend .status{margin-right:.35rem}
+.social-sec{padding-bottom:clamp(2rem,4.5vw,3.8rem)}.social-grid{list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.social-grid li{background:var(--paper);border:1px solid var(--line);border-radius:9px}.social-grid a,.social-grid li.soon{display:flex;flex-direction:column;padding:.9rem 1rem;text-decoration:none}.social-grid a:hover{border-color:var(--gold)}.social-grid span{color:var(--muted);font-size:.9rem}.social-grid li.soon{opacity:.75}
+.sociallinks .soonlinks{color:#d8d1bf;font-size:.85rem}
+@media(max-width:620px){.social-grid{grid-template-columns:1fr 1fr}}
