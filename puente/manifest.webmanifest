@@ -1,0 +1,39 @@
+{
+  "id": "/puente/",
+  "name": "PUENTE: English–Spanish Chat",
+  "short_name": "PUENTE",
+  "description": "English ⇄ Spanish messaging: each person reads every message in their own language, with the original one tap away. 15-day free trial, then auto-renewing subscription unless canceled.",
+  "lang": "en-US",
+  "start_url": "/puente/",
+  "scope": "/puente/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#101a2a",
+  "background_color": "#101a2a",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
