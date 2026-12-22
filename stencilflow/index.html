@@ -31,6 +31,7 @@ input[type=range]{flex:1;min-height:36px}
 .note{font-size:14px;color:#aebbd0;padding:4px 14px 18px}
 .safe{background:#2b2210;color:#ffe9b5;font-size:14px;padding:6px 12px;text-align:center}
 #pickInput{display:none}
+#styles{display:grid;grid-template-columns:1fr 1fr}
 .price{font-size:14px;color:#e9dcb8}
 </style>
 </head>
@@ -75,7 +76,7 @@ input[type=range]{flex:1;min-height:36px}
   <label><input type="checkbox" id="lock" checked> 🔗 <span data-t="lock"></span></label>
 </details>
 
-<p class="note"><span data-t="privacy"></span><br><br><span class="price" data-t="price"></span><br><br><span data-t="disclaimer"></span><br><br>StencilFlow V1 · 0.1.0 · Starseed &amp; SoulCode Holdings LLC · <a style="color:#d8b45a" href="privacy.html">Privacy</a></p>
+<p class="note"><span data-t="privacy"></span><br><br><span class="price" data-t="price"></span><br><br><span data-t="disclaimer"></span><br><br>StencilFlow V1 · 0.1.1 · Starseed &amp; SoulCode Holdings LLC · <a style="color:#d8b45a" href="privacy.html">Privacy</a></p>
 <input type="file" id="pickInput" accept="image/*">
 
 <script>
@@ -119,7 +120,7 @@ function speak(s){try{const u=new SpeechSynthesisUtterance(s);u.lang=lang==='es'
 
 /* ================= STATE ================= */
 const S={img:null,mask:null,mw:0,mh:0,style:'bold',wIn:4,hIn:4,aspect:1,maskCanvas:null};
-const PAPER={w:8.5,h:11},MAXW=8,MAXH=10.5,MIN=0.5;
+const PAPER={w:8.5,h:11},MAXW=8,MAXH=8.75,MIN=0.5,TOPR=0.5,BOTR=1.75; // stencil band keeps clear of the PDF label (top) and 1-inch check square (bottom)
 
 /* ================= IMAGE PROCESSING (all on device) ================= */
 function boxBlur(src,w,h,r){ // separable box blur, Float32
@@ -154,19 +155,25 @@ function makeStencil(img,style,detail,thick){
  // auto contrast: stretch 2%..98%
  const lo=percentile(gray,.02),hi=Math.max(lo+1,percentile(gray,.98));
  for(let i=0;i<gray.length;i++)gray[i]=Math.min(255,Math.max(0,(gray[i]-lo)*255/(hi-lo)));
+ {let bs=0,bn=0;const bw=Math.max(2,Math.round(Math.min(w,h)*.03));for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<bw||y<bw||x>=w-bw||y>=h-bw){bs+=gray[y*w+x];bn++}
+  if(bs/bn<110)for(let i=0;i<gray.length;i++)gray[i]=255-gray[i]} // dark background: treat like light background
  const k=detail/100; // 0..1
  const base=Math.max(w,h)/600;
- const cfg={bold:{s:1.6,cov:.07,dil:1},fine:{s:0.9,cov:.045,dil:0},sketch:{s:1.1,cov:.08,dil:0},black:{s:1.4,cov:.06,dil:1}}[style];
+ const cfg={bold:{s:1.6,cov:.07,dil:1},fine:{s:1.0,cov:.06,dil:0},sketch:{s:1.1,cov:.08,dil:0},black:{s:1.4,cov:.06,dil:1}}[style];
  const s1=cfg.s*base*(1.3-0.6*k),r1=gaussR(s1),r2=Math.max(r1+1,gaussR(s1*1.6)),g1=gaussByR(gray,w,h,r1),g2=gaussByR(gray,w,h,r2);
  const resp=new Float32Array(w*h);for(let i=0;i<w*h;i++)resp[i]=g2[i]-g1[i]; // >0 = dark line on lighter area
  const cov=cfg.cov*(0.6+0.8*k);let t=Math.max(0.6,percentile(resp,1-cov));
  let m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=resp[i]>t?1:0;
  if(style==='black'){ // solid dark areas + outlines
-  const sm=gauss(gray,w,h,1.2*base),dt=percentile(sm,0.18+0.12*k);for(let i=0;i<w*h;i++)if(sm[i]<dt)m[i]=1}
+  const sm=gauss(gray,w,h,1.2*base),dt=Math.min(110,percentile(sm,0.18+0.12*k),percentile(sm,0.2));let f=new Uint8Array(w*h);for(let i=0;i<w*h;i++)f[i]=sm[i]<dt?1:0;
+  {const inv=new Uint8Array(w*h);for(let i=0;i<w*h;i++)inv[i]=1-f[i];despeckle(inv,w,h,Math.round(20*base*base));for(let i=0;i<w*h;i++)f[i]=1-inv[i];f=despeckle(f,w,h,Math.round(40*base*base))} // smooth solid areas: no pinholes, no crumbs
+  const seen=new Uint8Array(w*h),st=[];for(let x=0;x<w;x++){st.push(x,(h-1)*w+x)}for(let y=0;y<h;y++){st.push(y*w,y*w+w-1)}
+  while(st.length){const p=st.pop();if(seen[p]||!f[p])continue;seen[p]=1;const x=p%w;if(x>0)st.push(p-1);if(x<w-1)st.push(p+1);if(p>=w)st.push(p-w);if(p<w*(h-1))st.push(p+w)}
+  for(let i=0;i<w*h;i++)if(f[i]&&!seen[i])m[i]=1} // solid fill only for dark shapes inside the picture, not the background
  if(style==='sketch'){ // outline + diagonal hatching in shadows (shadow guide)
   const sm=gauss(gray,w,h,2*base),t1=percentile(sm,.35),t2=percentile(sm,.15),gap=Math.max(4,Math.round(6*base));
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,v=sm[i];if(v<t1&&((x+y)%gap===0))m[i]=1;if(v<t2&&((x-y+100000)%gap===0))m[i]=1}}
- m=despeckle(m,w,h,Math.round(12*base*base*(style==='fine'?0.6:1)));
+ m=despeckle(m,w,h,Math.round(30*base*base*(style==='fine'?0.6:1))); // drop photo grain / skin texture crumbs
  m=dilate(m,w,h,cfg.dil+thick-1>0?cfg.dil+thick-1:0);
  return{m,w,h}}
 function maskToCanvas(m,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const id=g.createImageData(w,h);
@@ -177,12 +184,13 @@ const stage=$('stage'),ctx=stage.getContext('2d');
 let view={ppi:30,ox:0,oy:0,dpr:1};
 function layout(){const r=stage.getBoundingClientRect();view.dpr=window.devicePixelRatio||1;stage.width=Math.round(r.width*view.dpr);stage.height=Math.round(r.height*view.dpr);
  const pad=16;view.ppi=Math.min((r.width-2*pad)/PAPER.w,(r.height-2*pad-30)/PAPER.h);view.ox=(r.width-PAPER.w*view.ppi)/2;view.oy=(r.height-PAPER.h*view.ppi)/2+14;draw()}
-function stencilRect(){const w=S.wIn*view.ppi,h=S.hIn*view.ppi;return{x:view.ox+(PAPER.w*view.ppi-w)/2,y:view.oy+(PAPER.h*view.ppi-h)/2,w,h}}
+function stencilRect(){const w=S.wIn*view.ppi,h=S.hIn*view.ppi;return{x:view.ox+(PAPER.w*view.ppi-w)/2,y:view.oy+(TOPR+(MAXH-S.hIn)/2)*view.ppi,w,h}}
 function handles(){const r=stencilRect();return{w:{x:r.x+r.w,y:r.y+r.h/2},h:{x:r.x+r.w/2,y:r.y+r.h},c:{x:r.x+r.w,y:r.y+r.h}}}
 function draw(){const g=ctx,d=view.dpr;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,stage.width,stage.height);
  g.fillStyle='#fff';g.fillRect(view.ox,view.oy,PAPER.w*view.ppi,PAPER.h*view.ppi);
  g.strokeStyle='#dde3ee';g.lineWidth=1;for(let i=1;i<PAPER.w;i++){g.beginPath();g.moveTo(view.ox+i*view.ppi,view.oy);g.lineTo(view.ox+i*view.ppi,view.oy+PAPER.h*view.ppi);g.stroke()}
  for(let i=1;i<PAPER.h;i++){g.beginPath();g.moveTo(view.ox,view.oy+i*view.ppi);g.lineTo(view.ox+PAPER.w*view.ppi,view.oy+i*view.ppi);g.stroke()}
+ g.strokeStyle='#9aa7bb';g.lineWidth=1;g.strokeRect(view.ox+0.5*view.ppi,view.oy+(PAPER.h-1.5)*view.ppi,view.ppi,view.ppi);
  if(!S.maskCanvas){$('size').textContent='—';return}
  const r=stencilRect();g.save();g.imageSmoothingEnabled=true;
  if($('mirror').checked){g.translate(r.x+r.w,r.y);g.scale(-1,1);g.drawImage(S.maskCanvas,0,0,r.w,r.h)}else g.drawImage(S.maskCanvas,r.x,r.y,r.w,r.h);g.restore();
@@ -190,7 +198,9 @@ function draw(){const g=ctx,d=view.dpr;g.setTransform(d,0,0,d,0,0);g.clearRect(0
  g.strokeStyle='#d8b45a';g.setLineDash([6,4]);g.lineWidth=2;g.strokeRect(r.x,r.y,r.w,r.h);g.setLineDash([]);
  const H=handles();for(const k in H){g.beginPath();g.arc(H[k].x,H[k].y,k==='c'?10:13,0,7);g.fillStyle='#d8b45a';g.fill();g.lineWidth=3;g.strokeStyle='#101a2a';g.stroke()}
  $('size').textContent=S.wIn.toFixed(2)+' × '+S.hIn.toFixed(2)+' '+tr('inch')}
-function clampSize(){let big=false;if(S.wIn>MAXW){S.wIn=MAXW;big=true}if(S.hIn>MAXH){S.hIn=MAXH;big=true}if(S.wIn<MIN)S.wIn=MIN;if(S.hIn<MIN)S.hIn=MIN;setTip(big?tr('tipBig'):tr('tipReady'))}
+function clampSize(keep){let big=false;
+ if(keep){let f=Math.min(1,MAXW/S.wIn,MAXH/S.hIn);if(f<1){S.wIn*=f;S.hIn*=f;big=true}f=Math.max(1,MIN/S.wIn,MIN/S.hIn);if(f>1){S.wIn*=f;S.hIn*=f}}
+ else{if(S.wIn>MAXW){S.wIn=MAXW;big=true}if(S.hIn>MAXH){S.hIn=MAXH;big=true}if(S.wIn<MIN)S.wIn=MIN;if(S.hIn<MIN)S.hIn=MIN}setTip(big?tr('tipBig'):tr('tipReady'))}
 const ptrs=new Map();let gesture=null;
 function pos(e){const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 stage.addEventListener('pointerdown',e=>{if(!S.maskCanvas)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,pos(e));
@@ -204,7 +214,7 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gesture)ret
  else if(gesture.type==='w')S.wIn=gesture.w0+2*(p.x-gesture.x0)/ppi;
  else if(gesture.type==='h')S.hIn=gesture.h0+2*(p.y-gesture.y0)/ppi;
  else if(gesture.type==='c'){const f=Math.max((gesture.w0+2*(p.x-gesture.x0)/ppi)/gesture.w0,(gesture.h0+2*(p.y-gesture.y0)/ppi)/gesture.h0);S.wIn=gesture.w0*f;S.hIn=gesture.h0*f}
- clampSize();draw()});
+ clampSize(gesture.type==='c'||(gesture.type==='pinch'&&$('lock').checked));draw()});
 function up(e){ptrs.delete(e.pointerId);if(ptrs.size<2&&gesture&&gesture.type==='pinch')gesture=null;if(!ptrs.size)gesture=null}
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 window.addEventListener('resize',layout);
@@ -215,7 +225,7 @@ async function rebuild(){if(!S.img)return;const my=++job;$('busy').style.display
  const r=makeStencil(S.img,S.style,+$('detail').value,+$('thick').value);if(my!==job)return;
  S.mask=r.m;S.mw=r.w;S.mh=r.h;S.maskCanvas=maskToCanvas(r.m,r.w,r.h);$('busy').style.display='none';$('pdf').disabled=$('png').disabled=false;setTip(tr('tipReady'));draw()}
 function loadImage(img){S.img=img;S.aspect=img.height/img.width;
- if(S.aspect>=1){S.hIn=4;S.wIn=4/S.aspect}else{S.wIn=4;S.hIn=4*S.aspect}clampSize();rebuild()}
+ if(S.aspect>=1){S.hIn=4;S.wIn=4/S.aspect}else{S.wIn=4;S.hIn=4*S.aspect}clampSize(true);rebuild()}
 $('pick').onclick=()=>$('pickInput').click();
 $('pickInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{loadImage(im);URL.revokeObjectURL(url)};im.src=url;e.target.value=''};
 $('sample').onclick=()=>loadImage(sampleImage());
@@ -239,7 +249,7 @@ function renderAt(dpi){ // B&W canvas at exact physical size
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  if($('mirror').checked){g.translate(W,0);g.scale(-1,1)}g.drawImage(S.maskCanvas,0,0,W,H);g.setTransform(1,0,0,1,0,0);
  const id=g.getImageData(0,0,W,H),inv=$('invert').checked,gray=new Uint8Array(W*H);
- for(let i=0;i<W*H;i++){let ink=id.data[i*4]<128;if(inv)ink=!ink;const v=ink?0:255;gray[i]=v;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}
+ for(let i=0;i<W*H;i++){let ink=id.data[i*4]<170;if(inv)ink=!ink;const v=ink?0:255;gray[i]=v;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}
  g.putImageData(id,0,0);return{c,W,H,gray}}
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -251,7 +261,7 @@ async function deflate(u8){if(typeof CompressionStream==='undefined')return null
 async function makePdf(){ // Letter page, stencil centered at exact inches + 1-inch check square
  const dpi=300,{W,H,gray,c}=renderAt(dpi),enc=new TextEncoder();let img=await deflate(gray),filter='/FlateDecode',cs='/DeviceGray',bpc=8;
  if(!img){const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));img=new Uint8Array(await jb.arrayBuffer());filter='/DCTDecode';cs='/DeviceRGB'}
- const pw=PAPER.w*72,ph=PAPER.h*72,iw=S.wIn*72,ih=S.hIn*72,ix=(pw-iw)/2,iy=(ph-ih)/2;
+ const pw=PAPER.w*72,ph=PAPER.h*72,iw=S.wIn*72,ih=S.hIn*72,ix=(pw-iw)/2,iy=(BOTR+(MAXH-S.hIn)/2)*72;
  const f=n=>n.toFixed(3);
  const label=('StencilFlow  '+S.wIn.toFixed(2)+' x '+S.hIn.toFixed(2)+' in  - print at 100% / Actual size').replace(/[()\\]/g,'');
  const content=`q ${f(iw)} 0 0 ${f(ih)} ${f(ix)} ${f(iy)} cm /Im0 Do Q\n0 0 0 RG 0.5 w 36 36 72 72 re S\nBT /F1 9 Tf 36 26 Td (1 inch: this square must measure 1 x 1 inch) Tj ET\nBT /F1 9 Tf 36 ${f(ph-30)} Td (${label}) Tj ET\n`;
