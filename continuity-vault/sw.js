@@ -1,5 +1,5 @@
 // continuity-vault service worker — offline shell + offline.html fallback. Never caches /api/ or cross-origin calls.
-const CACHE='continuity-vault-shell-2026-12-11-v1';
+const CACHE='continuity-vault-shell-2026-12-22-v2';
 const SHELL=["./", "./index.html", "./config.js", "./offline.html", "./privacy.html", "./manifest.webmanifest", "./icons/icon-192.png", "./assets/index-B__QB6i6.css", "./assets/index-2p2SyOUD.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('continuity-vault-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

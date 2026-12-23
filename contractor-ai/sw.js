@@ -1,5 +1,5 @@
 // contractor-ai service worker — offline shell + offline.html fallback. Never caches /api/ or cross-origin calls.
-const CACHE='contractor-ai-shell-2026-12-11-v1';
+const CACHE='contractor-ai-shell-2026-12-22-v2';
 const SHELL=["./", "./index.html", "./offline.html", "./privacy.html", "./manifest.webmanifest", "./icons/icon-192.png", "./screens/dashboard-mobile.png", "./screens/edit-estimate-mobile.png", "./screens/v09-customer-approved-mobile.png", "./screens/receipt-print-mobile.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('contractor-ai-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

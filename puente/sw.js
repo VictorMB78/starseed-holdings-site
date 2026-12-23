@@ -1,5 +1,5 @@
 // puente service worker — offline shell + offline.html fallback. Never caches /api/ or cross-origin calls.
-const CACHE='puente-shell-2026-12-11-v1';
+const CACHE='puente-shell-2026-12-22-v2';
 const SHELL=["./", "./index.html", "./offline.html", "./privacy.html", "./manifest.webmanifest", "./icons/icon-192.png", "./screens/chat-english-view.png", "./screens/chat-spanish-view.png", "./screens/check-this-money-en.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('puente-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
