@@ -25,12 +25,12 @@ a { color: inherit; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 #view:focus { outline: none; }
-.wrap { width: min(860px, calc(100% - 2rem)); margin-inline: auto; }
+.wrap { width: calc(100% - 2rem); max-width: 860px; width: min(860px, calc(100% - 2rem)); margin-left: auto; margin-right: auto; margin-inline: auto; }
 h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.15; }
 
 /* header and footer, as on the company site */
 .site-header { background: var(--navy); color: #fff8eb; border-bottom: 1px solid #ffffff26; }
-.top { min-height: 68px; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding-block: .5rem; }
+.top { min-height: 68px; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; padding-block: .5rem; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--serif); font-size: 1.2rem; line-height: 1.05; }
 .brand small { display: block; color: var(--gold); font: 600 .6rem/1.4 system-ui, sans-serif; letter-spacing: .21em; margin-top: .3rem; }
 .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -44,8 +44,8 @@ h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; li
 /* main menu */
 .hero { margin: 1.2rem 0 0; border-radius: 3.5rem .6rem 3.5rem .6rem; overflow: hidden; border: 1px solid #dfb87391; background: linear-gradient(138deg, #223a51, #8c673a); }
 .hero img { display: block; width: 100%; height: auto; }
-.subtitle { font-family: var(--serif); font-size: clamp(1.35rem, 4.5vw, 2rem); line-height: 1.2; margin: 1.1rem 0 .4rem; text-align: center; }
-.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .8rem; margin: 1rem 0 1.4rem; }
+.subtitle { font-family: var(--serif); font-size: 1.5rem; font-size: clamp(1.35rem, 4.5vw, 2rem); line-height: 1.2; margin: 1.1rem 0 .4rem; text-align: center; }
+.menu { display: grid; grid-template-columns: 1fr; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .8rem; margin: 1rem 0 1.4rem; }
 .menu-card { display: flex; gap: .85rem; align-items: flex-start; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 1rem; min-height: 5.2rem; transition: border-color .15s; }
 .menu-card:hover { border-color: var(--gold); }
 .menu-icon { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--navy); color: var(--gold); font-size: 1.15rem; }
@@ -130,3 +130,7 @@ h3 .count { font-size: .78rem; font-weight: 400; color: var(--quiet); }
 .gate-check input { width: 1.4rem; height: 1.4rem; flex: none; margin-top: .1rem; }
 .gate-msg { min-height: 1.2em; font-weight: 700; color: var(--gold-ink); }
 .student-notice h1 { font-size: 1.7rem; margin: 0 0 .5rem; }
+
+/* Phones with an old browser engine (before 84): margins do the job of "gap". New phones never get this class. */
+.no-flex-gap .tools > *, .no-flex-gap .search > *, .no-flex-gap .head-actions > *, .no-flex-gap .tabs > *, .no-flex-gap .actions > *, .no-flex-gap .mood-list > *, .no-flex-gap .rel > *, .no-flex-gap .meaning-head > *, .no-flex-gap .saved-top > *, .no-flex-gap .headword > *, .no-flex-gap .backbar > *, .no-flex-gap .gate-check > *, .no-flex-gap h3 > * { margin-right: .45rem; margin-bottom: .35rem; }
+.no-flex-gap .brand > * + *, .no-flex-gap .menu-card > * + *, .no-flex-gap .chip > * + * { margin-left: .5rem; }
